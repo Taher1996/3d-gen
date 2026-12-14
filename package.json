@@ -23,7 +23,7 @@
     "procedural"
   ],
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "vite",
@@ -98,7 +98,8 @@
     "test:play:browser": "tsx scripts/play-browser-check.ts",
     "test:play-schema": "tsx scripts/play-schema-check.ts",
     "test:links": "tsx scripts/links-check.ts",
-    "test:play:poses": "tsx scripts/play-pose-check.ts && tsx scripts/play-combat-pose-check.ts && tsx scripts/play-driving-pose-check.ts && tsx scripts/play-cover-pose-check.ts && tsx scripts/play-rifle-pose-check.ts"
+    "test:play:poses": "tsx scripts/play-pose-check.ts && tsx scripts/play-combat-pose-check.ts && tsx scripts/play-driving-pose-check.ts && tsx scripts/play-cover-pose-check.ts && tsx scripts/play-rifle-pose-check.ts",
+    "build:vercel": "node scripts/prepare-deployment-assets.mjs && node --import tsx scripts/build-web-assets.ts && npm run build"
   },
   "dependencies": {
     "fflate": "^0.8.3",
