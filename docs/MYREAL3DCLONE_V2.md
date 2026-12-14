@@ -24,7 +24,20 @@ This fork of [Ara 3D Gen](https://github.com/olatunde85/3d-gen) is the new found
 
 ## Deployment
 
-The existing MyReal3DClone Vercel projects are **not** automatically connected to this new fork. A new Vercel project or a repository reassignment is required. Do not claim a public V2 deployment until a deployment is actually created and verified.
+V2 uses the separate Vercel project `myreal3dclone-v2` (`prj_4DamRbtnJnfoZgEWh3ybqiRMKPbI`), connected to this fork. The builder is at `/app/`. The original MyReal3DClone project is unchanged.
+
+Run `npm ci`, then `ARA_SKIP_MEDIA=1 npm run build:vercel` with Node 24 to reproduce the deployment. `vercel.json` selects that build automatically. It restores the **real character data**, then runs the upstream production build, including Studio map generation, typechecking, Vite, documentation and schemas.
+
+### Character asset delivery
+
+- `packages/cli/src/data-version.json` already pins Ara's official generated character archive by release URL, byte length and SHA-256. `scripts/prepare-deployment-assets.mjs` verifies it, caches the archive under `node_modules/.cache/`, and restores `public/assets` before the build. No MakeHuman source checkout or full source-pack conversion is needed in Vercel.
+- The pinned archive is approximately 74 MB compressed and 77 MB unpacked. In contrast, the source workflow downloads approximately 598 MB in system/community ZIPs alone, plus the MakeHuman Git checkout and optional mocap sources. This avoids repeated large source downloads and conversions within Vercel's 45-minute build limit.
+- Ara's CLI archive intentionally omits website thumbnails and the library's optimized web copy. The CC0 thumbnail snapshot is committed in `deployment/character-thumbnails.zip`, with provenance, an archive checksum and per-file checksums in `deployment/character-thumbnails.json`. The build regenerates the optimized web copy from the verified character data.
+- Before replacing `public/assets`, the preparation step checks every catalog mesh, texture and thumbnail, plus the base body, morph targets and license. A missing or corrupt asset fails the build. The finished assets are served from V2's own deployment; visitors do not depend on Ara's website or an asset CDN.
+- To update the character data, review the upstream archive pin and refresh the matching thumbnail snapshot together. Preserve `scripts/ASSETS_LICENSE.txt` and the archive's `LICENSE.txt`. The character data and MakeHuman thumbnails are CC0; motion-capture clips retain the upstream CMU notice and are shipped as part of the application, not as a separate data product.
+- `ARA_SKIP_MEDIA=1` skips promotional videos and the optional Studio speech-model download. The upstream pages use their posters. Human geometry, skins, morphs, clothing, rigging, baked animation clips and exports remain included. To enable the optional media later, remove that environment override and verify the corresponding downloads and rights.
+
+The upstream `npm run setup-assets` remains available for development when rebuilding character data from MakeHuman sources. A successful deployment still requires browser acceptance testing; build completion alone is not functional verification.
 
 ## Upstream
 
