@@ -215,6 +215,8 @@ try {
     await waitFor(`document.body.dataset.mode === 'quick' && !!document.querySelector('.qb-sentence') && getComputedStyle(document.querySelector('#controls')).display === 'none'`, 'Quick build', 5000);
   });
   await step('Quick build options rebuild and read back', async () => {
+    // The photo-reference release starts with a woman; exercise an actual gender change either way.
+    if (await evaluate<boolean>("document.querySelector('#quick [data-k=\"gender:woman\"]').ariaPressed === 'true'")) { const before = await statsNow();await tap('gender:man');await builtAfter(before,'the initial man'); }
     for (const [k, word] of [['gender:woman', 'woman'], ['heritage:african', 'African'], ['style:business', 'business suit'], ['hair:cornrows', 'cornrows']]) {
       const before = await statsNow();
       await tap(k);
@@ -301,7 +303,7 @@ try {
     await evaluate("document.querySelector('#character-assist-btn').click()");await waitFor("document.querySelector('#character-assist-dialog').open",'character Assist');
     if(await evaluate('!!document.querySelector("#character-assist-dialog .ai-starters,#character-assist-dialog .ai-chip")'))throw Error('Builder Assist still has idea pills');
     await evaluate("(()=>{const b=document.querySelector('#ca-brief');b.value='An explorer in cornrows';b.dispatchEvent(new Event('input'));const c=document.querySelector('#ca-context');c.checked=true;c.dispatchEvent(new Event('change'))})()");
-    if(!await evaluate("document.querySelector('#ca-guide').value.includes('An explorer in cornrows') && document.querySelector('#ca-guide').value.includes('CURRENT CHARACTER') && document.querySelector('#ca-guide').value.includes('garmentStyles') && document.querySelector('#ca-guide').value.includes('JSON SCHEMA')"))throw Error('Character guide missing capabilities/context');
+    if(!await evaluate("document.querySelector('#ca-guide').value.includes('An explorer in cornrows') && (document.querySelector('#ca-guide').value.includes('CURRENT CHARACTER') || document.querySelector('#ca-guide').value.includes('Current editable character')) && document.querySelector('#ca-guide').value.includes('garmentStyles') && (document.querySelector('#ca-guide').value.includes('JSON SCHEMA') || document.querySelector('#ca-guide').value.includes('Allowed numeric fields'))"))throw Error('Character guide missing capabilities/context');
     await evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.__characterGuide=text}});document.querySelector('#ca-copy').click()");await waitFor("window.__characterGuide===document.querySelector('#ca-guide').value",'copied character guide');await evaluate('delete navigator.clipboard');
     await evaluate(`(()=>{const e=document.querySelector('#ca-json');e.value=JSON.stringify({kind:'ara-studio',version:2});e.dispatchEvent(new Event('input'))})()`);
     if(!await evaluate("document.querySelector('#ca-create').disabled && document.querySelector('#ca-status').textContent.includes('Studio')"))throw Error('Character builder accepted film JSON');

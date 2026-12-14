@@ -1,3 +1,5 @@
+import {localSettings} from '../keys/local';
+import {localCharacterGuide} from '../photo-face/local-guide';
 import { generateCharacterGuide, parseCharacterInput, characterExample } from '../character-assist';
 import { assistPanel } from '../assist/panel';
 import { mountAskAra } from '../keys/chat';
@@ -31,8 +33,8 @@ export function characterAssist(ctx: Ctx) {
     placeholder: 'A confident explorer in her thirties, with cornrows, cargo shorts and a backpack.',
     contextLabel: 'Start from my current character (to revise it)',
     guideFile: 'ara-character-llm-guide.txt',
-    guide: (brief, current) => generateCharacterGuide(ctx.cat, brief, current ? ctx.store.params : undefined),
-    parse: json => parseCharacterInput(json, ctx.cat),
+    guide: (brief, current) => localSettings().enabled ? localCharacterGuide(ctx.cat,brief,ctx.store.params) : generateCharacterGuide(ctx.cat, brief, current ? ctx.store.params : undefined),
+    parse: json => parseCharacterInput(json, ctx.cat,ctx.store.params),
     describe,
     example: characterExample,
     async build(next, progress) {
@@ -58,8 +60,8 @@ export function characterAssist(ctx: Ctx) {
   mountAskAra({
     appName: 'Character Builder', noun: 'character', storageKey: 'ara.chat.builder.v1',
     primer: () => `The builder makes realistic, rigged and animated 3D people: body, face, skin, hair, clothes, accessories, carried items, weapons and vehicles, with 200+ animations, exported as GLB, FBX, OBJ or ZIP for games and films. The person on screen now is ${ctx.store.params.name || 'unnamed'}. Characters go on to Ara Studio (films) and Ara Play (games).`,
-    guide: () => generateCharacterGuide(ctx.cat, '(See the conversation.)', ctx.store.params),
-    parse: json => parseCharacterInput(json, ctx.cat), describe: value => describe(value as HumanParams),
+    guide: () => localSettings().enabled ? localCharacterGuide(ctx.cat,'(See the conversation.)',ctx.store.params) : generateCharacterGuide(ctx.cat, '(See the conversation.)', ctx.store.params),
+    parse: json => parseCharacterInput(json, ctx.cat,ctx.store.params), describe: value => describe(value as HumanParams),
     peek: peekCharacter,
     apply: json => panel.apply(json),
     suggestions: ['Make them ten years older, with grey stubble', 'Design a cyberpunk courier with a backpack', 'How do I export for Unity?', 'Which animations suit a stealth game?'],

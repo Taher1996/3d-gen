@@ -99,9 +99,13 @@
     "test:play-schema": "tsx scripts/play-schema-check.ts",
     "test:links": "tsx scripts/links-check.ts",
     "test:play:poses": "tsx scripts/play-pose-check.ts && tsx scripts/play-combat-pose-check.ts && tsx scripts/play-driving-pose-check.ts && tsx scripts/play-cover-pose-check.ts && tsx scripts/play-rifle-pose-check.ts",
-    "build:vercel": "node scripts/prepare-deployment-assets.mjs && node --import tsx scripts/build-web-assets.ts && npm run build"
+    "build:vercel": "node scripts/prepare-deployment-assets.mjs && node --import tsx scripts/build-web-assets.ts && npm run build",
+    "setup:face": "node scripts/prepare-face-vision.mjs",
+    "predev": "npm run setup:face",
+    "prebuild": "npm run setup:face"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.4.0",
     "fflate": "^0.8.3",
     "mediabunny": "^1.65.0",
     "onnxruntime-web": "1.31.1",

@@ -1,3 +1,4 @@
+import {localSettings} from './local';
 /**
  * Ask Ara: a chat in the corner of the builder, Studio and Play, with the visitor's own AI. It knows the app and
  * what's open, answers how-to questions, and when it writes a character, film or game, one click takes it to Assist
@@ -141,7 +142,7 @@ export function mountAskAra(cfg: AskAra) {
     $('send').hidden = !!busy; $('stop').hidden = !busy;
     if (!turns.length) {
       log.innerHTML = `<div class="ask-hello">${ARA_MARK}<p><b>Hi, I’m Ara.</b> Ask me how to do something in ${html(cfg.appName)}, or describe a ${cfg.noun} and I’ll make it for you.</p></div>
-        ${w ? '' : `<div class="ask-card key"><p>Ara chats with your own AI account. Your key stays in this browser, and you pay the provider directly, usually a cent or two a message. <b>Google Gemini has a free allowance.</b></p><button class="ask-build" data-act="keys">Connect a key</button></div>`}
+        ${w ? '' : localSettings().enabled ? `<div class="ask-card key"><p>Connect a model running on this computer to describe and edit characters. Photo analysis runs in the browser separately.</p><button class="ask-build" data-act="keys">Connect local AI</button></div>` : `<div class="ask-card key"><p>Ara chats with your own AI account. Your key stays in this browser, and you pay the provider directly, usually a cent or two a message. <b>Google Gemini has a free allowance.</b></p><button class="ask-build" data-act="keys">Connect a key</button></div>`}
         <div class="ask-suggest">${cfg.suggestions.map(s => `<button data-suggest="${html(s)}">${html(s)}</button>`).join('')}</div>`;
       return;
     }
@@ -292,6 +293,7 @@ ${guide}`;
     else if (el.dataset.reason) void ask(`Ara couldn't use that ${cfg.noun}: ${decodeURIComponent(el.dataset.reason)} Please fix it and send the complete JSON again.`);
   });
   onKeysChange(() => { if (!panel.hidden && !busy) render(); });
+  window.addEventListener('myreal3dclone-local-ai',()=>{if(!busy)render();});
   // Play hides the button during a game.
   // Play hides it during a game; an open chat closes when the game starts, so the game gets the controls.
   if (cfg.visible) window.setInterval(() => { const show = cfg.visible!(); if (panel.hidden) button.hidden = !show; else if (!show) { busy?.abort(); panel.hidden = true; button.hidden = true; } }, 500);
