@@ -1,3 +1,4 @@
+import {localSettings,openLocalAI} from './local';
 /**
  * The Keys window: paste a key, Ara recognises the provider and checks it, then lists what's connected, which AI writes
  * for Assist and which voices Sound offers. One window for the builder, Studio and Play.
@@ -25,6 +26,8 @@ export interface OpenKeys {
 
 /** Opens Keys. */
 export function openKeys(options: OpenKeys = {}) {
+  if(options.focus!=='voice'&&localSettings().enabled){openLocalAI(options.then);return;}
+
   dialog ??= create();
   afterClose = options.then;
   render();

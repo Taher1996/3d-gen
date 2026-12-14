@@ -2,6 +2,10 @@
 
 This fork of [Ara 3D Gen](https://github.com/olatunde85/3d-gen) is the new foundation for MyReal3DClone V2. The existing MyReal3DClone project remains a separate fallback until this version has been tested.
 
+## Primary goal
+
+Create an editable 3D likeness from an uploaded portrait, with local AI for prompts. The supplied reference portrait guides the starting face. See [Photo face and local AI](PHOTO_FACE_AND_LOCAL_AI.md) for the implemented first fit, its accuracy limits, and local connection requirements.
+
 ## Development principles
 
 - Preserve Ara's existing working human meshes, morph targets, skeletons, animation clips, clothing and exports.

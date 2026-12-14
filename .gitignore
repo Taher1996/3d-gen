@@ -40,3 +40,6 @@ studio-sets/out/
 studio-sets/**/__pycache__/
 studio-sets/**/*.zip
 studio-props/out/
+
+# Reproducible browser face-analysis runtime and weights
+public/face-vision/

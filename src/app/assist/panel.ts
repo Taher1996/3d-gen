@@ -305,6 +305,7 @@ export function assistPanel<T>(cfg: AssistConfig<T>) {
   $('chat-summary').addEventListener('click', () => { chatTouched = true; });
   function renderEstimate() {
     const w = writer(); if (!w || writing) return;
+    if(w.provider==='local'){$('direct-estimate').textContent='Runs on your local AI server. No hosted-provider request is sent.';return;}
     const e = estimate(refreshGuide().length, noun === 'character' ? 1200 : 6000);
     $('direct-estimate').textContent = e ? `Sends about ${tokens(e.input)} tokens of instructions with your description. ${e.free ? 'Covered by the free allowance, or about ' + (e.cost !== undefined ? money(e.cost) : 'a few cents') + ' without it.' : e.cost !== undefined ? `About ${money(e.cost)} a request, paid to ${w.providerName}.` : 'Priced by your provider.'}` : '';
   }
@@ -375,6 +376,7 @@ export function assistPanel<T>(cfg: AssistConfig<T>) {
   $('copy-alt').addEventListener('click', () => $('copy').click());
   $('save-alt').addEventListener('click', () => $('save').click());
   onKeysChange(() => { if (dialog.open && !writing) renderMode(); });
+  window.addEventListener('myreal3dclone-local-ai',()=>{if(dialog.open&&!writing)renderMode();});
 
   // ---- Review ----
   result.addEventListener('click', async e => {

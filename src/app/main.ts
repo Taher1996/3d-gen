@@ -1,3 +1,5 @@
+import {photoFace} from './photo-face/ui';
+import {referenceCharacter} from './photo-face/reference';
 import '../account/load';
 import {mobileBuilder} from './ui/mobile-builder';
 /**
@@ -33,6 +35,9 @@ const [lib] = await Promise.all([new AssetLibrary(fetchSource(assetsUrl)).initCa
 const engine = new Engine(lib, assetsUrl);
 const viewer = new Viewer($<HTMLCanvasElement>('#viewport'), (f) => lib.textureUrl(f));
 const store = new Store();
+let freshReference=false;
+// Fresh projects start with the supplied visual reference; saved characters keep their settings.
+try {if(!localStorage.getItem('3dgen.human') || (store.params.name==='Athletic man' && Object.entries(DEFAULT_PARAMS).every(([key,value])=>key==='name'||JSON.stringify((store.params as unknown as Record<string,unknown>)[key])===JSON.stringify(value)))) {store.params=referenceCharacter();freshReference=true;}}catch {store.params=referenceCharacter();}
 
 const base = { lib, cat: lib.catalog, viewer, engine, store };
 const gen = generation(base);
@@ -43,6 +48,7 @@ const anim = animationBar(ctx);
 const imported = importedCharacterUi(ctx);
 header(ctx, (files) => imported.openFiles(files));
 const xp = exportPanel(ctx);
+photoFace(ctx,()=>xp.downloadGlb());
 shareDialog(ctx);
 $('#studio-btn').addEventListener('click', async () => {
   await ctx.whenIdle();
@@ -110,7 +116,7 @@ if (hash.has('export')) xp.open();
 if (hash.has('download')) void (async () => { while (!store.current) await new Promise((r) => setTimeout(r, 200)); await xp.downloadGlb(); })();
 // Scripted recordings (demo videos) drive the viewer and clips directly.
 if (hash.has('demo')) Object.assign(window, { ara: { viewer, store, engine, play: (id: string) => anim.playClip(id) } });
-if (hash.has('face')) {
+if (hash.has('face') || (freshReference&&!shared&&!presetName)) {
   $<HTMLInputElement>('#face').checked = true;
   viewer.focusFace(true);
 }

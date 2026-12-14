@@ -50,7 +50,7 @@ export function exportClipName(id: string, s: Pick<ExportSettings, 'loopSuffix'>
 
 export const DEFAULT_EXPORT: ExportSettings = {
   mode: 'animated',
-  format: 'fbx',
+  format: 'glb',
   clips: ['idle', 'walk', 'run'],
   packaging: 'embedded',
   clipMesh: false,

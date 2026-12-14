@@ -1,3 +1,4 @@
+import {localSettings,localWrite} from './local';
 /**
  * Writing with the visitor's own AI key: one streaming call shape for every provider, and a loop that asks the model to
  * fix anything Ara rejects before the visitor sees it.
@@ -117,7 +118,8 @@ function midStream(id: ProviderId, code: unknown, message: unknown) {
 const WRITERS = { anthropic, openai, gemini, openrouter } as const;
 
 /** Streams one reply. */
-export function write(provider: ProviderId, saved: SavedKey, o: StreamOptions): Promise<Written> {
+export function write(provider: ProviderId | 'local', saved: SavedKey, o: StreamOptions): Promise<Written> {
+  if(provider==='local') return localWrite(saved,o);
   const fn = WRITERS[provider as keyof typeof WRITERS];
   if (!fn) throw new ProviderError(`${PROVIDERS[provider].name} doesn’t write text.`, 'other');
   return fn(saved, o);
@@ -133,6 +135,8 @@ export const money = (dollars: number) => dollars < .01 ? 'under 1¢' : dollars 
 
 /** The connected writer for Assist, if any: the chosen provider and model, and their key. */
 export function writer() {
+  const local=localSettings();
+  if(local.enabled) return local.model ? {provider:'local' as const,model:local.model,saved:{key:'local-only'},info:{id:local.model,name:local.model,maxOutput:8192,free:true} as ModelInfo,label:local.model,providerName:'Local AI'} : undefined;
   const s = keySettings();
   if (!s.ai) return undefined;
   const saved = s.keys[s.ai.provider];
